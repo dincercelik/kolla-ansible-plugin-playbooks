@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kolla-ansible-plugin-playbooks"
+version = "0.1.0"
+description = "kolla-ansible plugin: run operator playbooks from playbooks.yml"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{name = "Dincer Celik"}]
+classifiers = [
+    "Environment :: OpenStack",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = ["cliff>=4.7.0", "PyYAML"]
+dynamic = ["entry-points"]
+
+[project.urls]
+Homepage = "https://github.com/dincercelik/kolla-ansible-plugin-playbooks"
+Issues = "https://github.com/dincercelik/kolla-ansible-plugin-playbooks/issues"
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+ignore = ["UP031"]
+select = ["B", "C4", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.setuptools]
+packages = ["kolla_ansible_plugin_playbooks"]

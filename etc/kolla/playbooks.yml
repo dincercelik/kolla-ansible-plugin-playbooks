@@ -1,0 +1,40 @@
+---
+playbooks:
+  - name: ceph-clients
+    path: playbooks/ceph-clients.yml
+    limit: control,storage,!compute
+    stages: [post-deploy, post-reconfigure]
+    tags: config
+
+  - name: drain-compute
+    path: playbooks/drain-compute.yml
+    enabled: false
+
+  - name: flavors-and-images
+    path: playbooks/cloud-resources.yml
+    stages: post-deploy
+    tags: [flavors, images]
+
+  - name: os-hardening
+    path: playbooks/os-hardening.yml
+    become: true
+    stages: [post-bootstrap-servers, post-upgrade]
+
+  - name: os-updates
+    path: playbooks/os-updates.yml
+    become: true
+    extra_vars:
+      reboot: false
+    stages: maintenance
+
+  - name: service-checks
+    path: playbooks/service-checks.yml
+    extra_vars:
+      checks:
+        endpoints: [cinder, glance, keystone, neutron, nova]
+        timeout: 30
+    stages:
+      - post-deploy
+      - post-deploy-containers
+      - post-reconfigure
+      - post-upgrade

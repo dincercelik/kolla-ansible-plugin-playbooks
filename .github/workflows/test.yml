@@ -1,0 +1,50 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.series == 'master' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {series: "2025.2", python: "3.11"}
+          - {series: "2025.2", python: "3.12"}
+          - {series: "2026.1", python: "3.12"}
+          - {series: "2026.1", python: "3.13"}
+          - {series: "2026.2", python: "3.12"}
+          - {series: "2026.2", python: "3.13"}
+          - {series: "master", python: "3.12"}
+          - {series: "master", python: "3.13"}
+    env:
+      BRANCH: ${{ matrix.series == 'master' && 'master' || format('stable/{0}', matrix.series) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - run: >-
+          pip install
+          -c "https://releases.openstack.org/constraints/upper/${{ matrix.series }}"
+          "kolla-ansible @ git+https://opendev.org/openstack/kolla-ansible@${BRANCH}"
+          -e .
+          pytest
+
+      - run: pytest
